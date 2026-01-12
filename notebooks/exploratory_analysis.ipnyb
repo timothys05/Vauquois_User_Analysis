@@ -1,0 +1,21 @@
+# Cell 1: Load data
+from src.loader import SessionLoader
+loader = SessionLoader()
+sessions = loader.load_all_sessions("../data/raw/")
+
+# Cell 2: Look at one session
+example = list(sessions.values())[0]
+example.head()
+
+# Cell 3: Quick metrics
+from src.metrics import SessionSummary
+summary = SessionSummary(example)
+summary.summarize()
+
+# Cell 4: Visualize attention events
+# Interactive plots with plotly
+# Explore patterns
+
+# Cell 5: Statistical exploration
+# Try different tests
+# Check assumptions
