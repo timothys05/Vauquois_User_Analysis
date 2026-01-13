@@ -1,0 +1,11 @@
+Timestamp,Condition,EventType,ObjectName,Details
+0.0,Narrative,ZoneEntered,Face,
+1.07,Narrative,ZoneExited,Face,DwellTime=1.89
+2.96,Narrative,ButtonPressed,Face,
+3.06,Narrative,AudioStarted,Face,Duration=14.2
+9.48,Narrative,AudioInterrupted,Face,StoppedAt=6.4
+12.99,Narrative,ZoneEntered,Geophone,
+14.42,Narrative,ZoneExited,Geophone,DwellTime=2.21
+16.63,Narrative,ButtonPressed,Geophone,
+16.73,Narrative,AudioStarted,Geophone,Duration=12.7
+21.01,Narrative,AudioInterrupted,Geophone,StoppedAt=4.3

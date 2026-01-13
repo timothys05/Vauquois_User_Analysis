@@ -1,0 +1,11 @@
+Timestamp,Condition,EventType,ObjectName,Details
+1.0,Descriptive,ZoneEntered,Geophone,
+2.5,Descriptive,ZoneExited,Geophone,DwellTime=1.5
+3.0,Descriptive,ButtonPressed,Geophone,
+3.1,Descriptive,AudioStarted,Geophone,Duration=15.0
+18.1,Descriptive,AudioCompleted,Geophone,
+20.0,Descriptive,ZoneEntered,Face,
+21.2,Descriptive,ZoneExited,Face,DwellTime=1.2
+25.0,Descriptive,ButtonPressed,Face,
+25.1,Descriptive,AudioStarted,Face,Duration=12.0
+37.1,Descriptive,AudioCompleted,Face,

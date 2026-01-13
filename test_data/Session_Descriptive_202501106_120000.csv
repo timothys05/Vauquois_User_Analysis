@@ -1,0 +1,6 @@
+Timestamp,Condition,EventType,ObjectName,Details
+0.0,Descriptive,ZoneEntered,AirPump,
+0.99,Descriptive,ZoneExited,AirPump,DwellTime=1.68
+2.67,Descriptive,ButtonPressed,AirPump,
+2.77,Descriptive,AudioStarted,AirPump,Duration=19.0
+21.81,Descriptive,AudioCompleted,AirPump,

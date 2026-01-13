@@ -1,0 +1,16 @@
+Timestamp,Condition,EventType,ObjectName,Details
+0.0,Narrative,ZoneEntered,AirPump,
+0.98,Narrative,ZoneExited,AirPump,DwellTime=2.76
+3.74,Narrative,ButtonPressed,AirPump,
+3.84,Narrative,AudioStarted,AirPump,Duration=18.9
+15.96,Narrative,AudioInterrupted,AirPump,StoppedAt=12.1
+19.51,Narrative,ZoneEntered,Geophone,
+20.81,Narrative,ZoneExited,Geophone,DwellTime=1.17
+21.98,Narrative,ButtonPressed,Geophone,
+22.08,Narrative,AudioStarted,Geophone,Duration=17.6
+39.66,Narrative,AudioCompleted,Geophone,
+43.93,Narrative,ZoneEntered,Face,
+44.89,Narrative,ZoneExited,Face,DwellTime=1.86
+46.75,Narrative,ButtonPressed,Face,
+46.85,Narrative,AudioStarted,Face,Duration=19.3
+66.16,Narrative,AudioCompleted,Face,

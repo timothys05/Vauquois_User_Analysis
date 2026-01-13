@@ -1,0 +1,6 @@
+Timestamp,Condition,EventType,ObjectName,Details
+0.0,Descriptive,ZoneEntered,Face,
+0.92,Descriptive,ZoneExited,Face,DwellTime=2.26
+3.19,Descriptive,ButtonPressed,Face,
+3.29,Descriptive,AudioStarted,Face,Duration=12.5
+10.22,Descriptive,AudioInterrupted,Face,StoppedAt=6.9
