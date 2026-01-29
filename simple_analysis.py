@@ -1,5 +1,7 @@
 import pandas as pd
 import os
+from scipy import stats
+import numpy as np
 
 # ===== METRICS =====
 
@@ -32,6 +34,67 @@ def calculate_interaction_order(df):
     button_events = df[df['EventType'] == 'ButtonPressed']
     button_events = button_events.sort_values('Timestamp')
     return button_events['ObjectName'].tolist()
+
+def calculate_statistics(descriptive_values, narrative_values, metric_name):
+    """
+    Calculate t-test and effect size for a metric
+    
+    Args:
+        descriptive_values: list of values from descriptive condition
+        narrative_values: list of values from narrative condition
+        metric_name: name of the metric being tested
+        
+    Returns:
+        dict with statistical results
+    """
+    # Calculate means and standard deviations
+    desc_mean = np.mean(descriptive_values)
+    narr_mean = np.mean(narrative_values)
+    desc_std = np.std(descriptive_values, ddof=1)  # ddof=1 for sample std
+    narr_std = np.std(narrative_values, ddof=1)
+    
+    # Sample sizes
+    n_desc = len(descriptive_values)
+    n_narr = len(narrative_values)
+    
+    # Independent samples t-test
+    t_statistic, p_value = stats.ttest_ind(descriptive_values, narrative_values)
+    
+    # Cohen's d (effect size)
+    # Pooled standard deviation
+    pooled_std = np.sqrt(((n_desc - 1) * desc_std**2 + 
+                          (n_narr - 1) * narr_std**2) / 
+                         (n_desc + n_narr - 2))
+    
+    if pooled_std > 0:
+        cohens_d = (narr_mean - desc_mean) / pooled_std
+    else:
+        cohens_d = 0
+    
+    # Interpret effect size
+    if abs(cohens_d) < 0.2:
+        effect_size_interpretation = "negligible"
+    elif abs(cohens_d) < 0.5:
+        effect_size_interpretation = "small"
+    elif abs(cohens_d) < 0.8:
+        effect_size_interpretation = "medium"
+    else:
+        effect_size_interpretation = "large"
+    
+    return {
+        'metric': metric_name,
+        'desc_mean': desc_mean,
+        'narr_mean': narr_mean,
+        'desc_std': desc_std,
+        'narr_std': narr_std,
+        'n_desc': n_desc,
+        'n_narr': n_narr,
+        't_statistic': t_statistic,
+        'p_value': p_value,
+        'cohens_d': cohens_d,
+        'effect_size': effect_size_interpretation,
+        'significant': p_value < 0.05
+    }
 
 def calculate_attention_events(df, dwell_threshold=0.75):
     """Identify attention events from zone dwell times"""
@@ -146,22 +209,10 @@ def analyze_session(df):
     }
 
 def compare_conditions(desc_results, narr_results):
-    """Compare metrics between conditions"""
+    """Compare metrics between conditions with statistical analysis"""
     if not desc_results or not narr_results:
         print("⚠️  Need data from both conditions to compare")
         return
-    
-    # Coverage
-    desc_coverage = [r['coverage'] for r in desc_results]
-    narr_coverage = [r['coverage'] for r in narr_results]
-    desc_avg_cov = sum(desc_coverage) / len(desc_coverage)
-    narr_avg_cov = sum(narr_coverage) / len(narr_coverage)
-    
-    # Engagement
-    desc_time = [r['total_engagement_time'] for r in desc_results]
-    narr_time = [r['total_engagement_time'] for r in narr_results]
-    desc_avg_time = sum(desc_time) / len(desc_time)
-    narr_avg_time = sum(narr_time) / len(narr_time)
     
     print("\n" + "=" * 70)
     print("VAUQUOIS TUNNEL BEHAVIORAL ANALYSIS")
@@ -171,32 +222,59 @@ def compare_conditions(desc_results, narr_results):
     print(f"  Descriptive sessions:  {len(desc_results)}")
     print(f"  Narrative sessions:    {len(narr_results)}")
     
+    # ===== COVERAGE ANALYSIS =====
+    desc_coverage = [r['coverage'] for r in desc_results]
+    narr_coverage = [r['coverage'] for r in narr_results]
+    
+    coverage_stats = calculate_statistics(desc_coverage, narr_coverage, "Coverage")
+    
     print(f"\n📈 COVERAGE (Objects Interacted With)")
-    print(f"  Descriptive:  {desc_avg_cov:.2f} / 3 objects")
-    print(f"  Narrative:    {narr_avg_cov:.2f} / 3 objects")
-    diff = narr_avg_cov - desc_avg_cov
-    print(f"  Difference:   {diff:+.2f} objects")
-    if desc_avg_cov > 0:
-        pct = (diff / desc_avg_cov) * 100
-        print(f"  Improvement:  {pct:+.1f}%")
-        if pct > 0:
-            print(f"  ✅ Narrative shows better coverage")
-        elif pct < 0:
-            print(f"  ⚠️  Descriptive shows better coverage")
+    print(f"  Descriptive:  M = {coverage_stats['desc_mean']:.2f}, SD = {coverage_stats['desc_std']:.2f}")
+    print(f"  Narrative:    M = {coverage_stats['narr_mean']:.2f}, SD = {coverage_stats['narr_std']:.2f}")
+    print(f"  Difference:   {coverage_stats['narr_mean'] - coverage_stats['desc_mean']:+.2f} objects")
+    
+    if coverage_stats['desc_mean'] > 0:
+        pct_change = ((coverage_stats['narr_mean'] - coverage_stats['desc_mean']) / 
+                      coverage_stats['desc_mean'] * 100)
+        print(f"  Improvement:  {pct_change:+.1f}%")
+    
+    print(f"\n  Statistical Test:")
+    print(f"    t({coverage_stats['n_desc'] + coverage_stats['n_narr'] - 2}) = {coverage_stats['t_statistic']:.3f}")
+    print(f"    p = {coverage_stats['p_value']:.4f}")
+    print(f"    Cohen's d = {coverage_stats['cohens_d']:.3f} ({coverage_stats['effect_size']} effect)")
+    
+    if coverage_stats['significant']:
+        print(f"    ✅ Statistically significant difference (p < 0.05)")
+    else:
+        print(f"    ❌ Not statistically significant (p ≥ 0.05)")
+    
+    # ===== ENGAGEMENT TIME ANALYSIS =====
+    desc_time = [r['total_engagement_time'] for r in desc_results]
+    narr_time = [r['total_engagement_time'] for r in narr_results]
+    
+    time_stats = calculate_statistics(desc_time, narr_time, "Engagement Time")
     
     print(f"\n⏱️  ENGAGEMENT TIME (Total Listening Duration)")
-    print(f"  Descriptive:  {desc_avg_time:.1f} seconds")
-    print(f"  Narrative:    {narr_avg_time:.1f} seconds")
-    diff = narr_avg_time - desc_avg_time
-    print(f"  Difference:   {diff:+.1f} seconds")
-    if desc_avg_time > 0:
-        pct = (diff / desc_avg_time) * 100
-        print(f"  Improvement:  {pct:+.1f}%")
-        if pct > 0:
-            print(f"  ✅ Narrative shows longer engagement")
-        elif pct < 0:
-            print(f"  ⚠️  Descriptive shows longer engagement")
+    print(f"  Descriptive:  M = {time_stats['desc_mean']:.1f}s, SD = {time_stats['desc_std']:.1f}s")
+    print(f"  Narrative:    M = {time_stats['narr_mean']:.1f}s, SD = {time_stats['narr_std']:.1f}s")
+    print(f"  Difference:   {time_stats['narr_mean'] - time_stats['desc_mean']:+.1f} seconds")
     
+    if time_stats['desc_mean'] > 0:
+        pct_change = ((time_stats['narr_mean'] - time_stats['desc_mean']) / 
+                      time_stats['desc_mean'] * 100)
+        print(f"  Improvement:  {pct_change:+.1f}%")
+    
+    print(f"\n  Statistical Test:")
+    print(f"    t({time_stats['n_desc'] + time_stats['n_narr'] - 2}) = {time_stats['t_statistic']:.3f}")
+    print(f"    p = {time_stats['p_value']:.4f}")
+    print(f"    Cohen's d = {time_stats['cohens_d']:.3f} ({time_stats['effect_size']} effect)")
+    
+    if time_stats['significant']:
+        print(f"    ✅ Statistically significant difference (p < 0.05)")
+    else:
+        print(f"    ❌ Not statistically significant (p ≥ 0.05)")
+    
+    # ===== INTERACTION SEQUENCES =====
     print(f"\n🔀 INTERACTION SEQUENCES")
     print(f"  Descriptive:")
     for i, r in enumerate(desc_results, 1):
@@ -208,7 +286,7 @@ def compare_conditions(desc_results, narr_results):
         order_str = ' → '.join(r['interaction_order']) if r['interaction_order'] else 'No interactions'
         print(f"    Session {i}: {order_str}")
     
-    # Check for consistency
+    # Calculate consistency
     narr_orders = [tuple(r['interaction_order']) for r in narr_results if r['interaction_order']]
     desc_orders = [tuple(r['interaction_order']) for r in desc_results if r['interaction_order']]
     
@@ -224,13 +302,24 @@ def compare_conditions(desc_results, narr_results):
     else:
         consistency_desc = 0
     
-    print(f"\n  Consistency:")
-    print(f"    Descriptive: {consistency_desc:.0f}% follow same path")
-    print(f"    Narrative:   {consistency_narr:.0f}% follow same path")
-    if consistency_narr > consistency_desc:
+    print(f"\n  Path Consistency:")
+    print(f"    Descriptive: {consistency_desc:.0f}% follow most common path")
+    print(f"    Narrative:   {consistency_narr:.0f}% follow most common path")
+    
+    if consistency_narr > consistency_desc + 20:
         print(f"    ✅ Narrative provides more consistent user flow")
+    elif consistency_narr > consistency_desc:
+        print(f"    ⚠️  Narrative slightly more consistent")
+    else:
+        print(f"    ❌ No clear consistency advantage")
     
     print("\n" + "=" * 70)
+    
+    # Return statistics for visualization
+    return {
+        'coverage': coverage_stats,
+        'engagement_time': time_stats
+    }
 
 # ===== MAIN =====
 
