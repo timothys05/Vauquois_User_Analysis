@@ -1,9 +1,77 @@
 import pandas as pd
 import os
 from scipy import stats
+<<<<<<< Updated upstream
 import numpy as np
+=======
+import numpy as np  
+>>>>>>> Stashed changes
 
 # ===== METRICS =====
+
+def calculate_statistics(descriptive_values, narrative_values, metric_name):
+    """
+    Calculate t-test and effect size for a metric
+    
+    Args:
+        descriptive_values: list of values from descriptive condition
+        narrative_values: list of values from narrative condition
+        metric_name: name of the metric being tested
+        
+    Returns:
+        dict with statistical results
+    """
+    # Handle empty lists
+    if not descriptive_values or not narrative_values:
+        return None
+    
+    # Calculate means and standard deviations
+    desc_mean = np.mean(descriptive_values)
+    narr_mean = np.mean(narrative_values)
+    desc_std = np.std(descriptive_values, ddof=1)  # Sample std dev
+    narr_std = np.std(narrative_values, ddof=1)
+    
+    # Sample sizes
+    n_desc = len(descriptive_values)
+    n_narr = len(narrative_values)
+    
+    # Independent samples t-test
+    t_statistic, p_value = stats.ttest_ind(descriptive_values, narrative_values)
+    
+    # Cohen's d (effect size)
+    pooled_std = np.sqrt(((n_desc - 1) * desc_std**2 + 
+                          (n_narr - 1) * narr_std**2) / 
+                         (n_desc + n_narr - 2))
+    
+    if pooled_std > 0:
+        cohens_d = (narr_mean - desc_mean) / pooled_std
+    else:
+        cohens_d = 0
+    
+    # Interpret effect size
+    if abs(cohens_d) < 0.2:
+        effect_interpretation = "negligible"
+    elif abs(cohens_d) < 0.5:
+        effect_interpretation = "small"
+    elif abs(cohens_d) < 0.8:
+        effect_interpretation = "medium"
+    else:
+        effect_interpretation = "large"
+    
+    return {
+        'metric': metric_name,
+        'desc_mean': desc_mean,
+        'narr_mean': narr_mean,
+        'desc_std': desc_std,
+        'narr_std': narr_std,
+        'n_desc': n_desc,
+        'n_narr': n_narr,
+        't_statistic': t_statistic,
+        'p_value': p_value,
+        'cohens_d': cohens_d,
+        'effect_size': effect_interpretation,
+        'significant': p_value < 0.05
+    }
 
 def calculate_coverage(df):
     """Count how many objects user interacted with"""
@@ -222,6 +290,7 @@ def compare_conditions(desc_results, narr_results):
     print(f"  Descriptive sessions:  {len(desc_results)}")
     print(f"  Narrative sessions:    {len(narr_results)}")
     
+<<<<<<< Updated upstream
     # ===== COVERAGE ANALYSIS =====
     desc_coverage = [r['coverage'] for r in desc_results]
     narr_coverage = [r['coverage'] for r in narr_results]
@@ -275,6 +344,57 @@ def compare_conditions(desc_results, narr_results):
         print(f"    ❌ Not statistically significant (p ≥ 0.05)")
     
     # ===== INTERACTION SEQUENCES =====
+=======
+    # ===== COVERAGE ANALYSIS WITH STATISTICS =====
+    desc_coverage = [r['coverage'] for r in desc_results]
+    narr_coverage = [r['coverage'] for r in narr_results]
+    
+    desc_mean = sum(desc_coverage) / len(desc_coverage)
+    narr_mean = sum(narr_coverage) / len(narr_coverage)
+    
+    print(f"\n📈 COVERAGE (Objects Interacted With)")
+    print(f"  Descriptive:  {desc_mean:.2f} / 3 objects")
+    print(f"  Narrative:    {narr_mean:.2f} / 3 objects")
+    print(f"  Difference:   {narr_mean - desc_mean:+.2f} objects")
+    
+    if desc_mean > 0:
+        pct = ((narr_mean - desc_mean) / desc_mean) * 100
+        print(f"  Improvement:  {pct:+.1f}%")
+        if pct > 0:
+            print(f"  ✅ Narrative shows better coverage")
+    
+    # Add statistical test
+    coverage_stats = calculate_statistics(desc_coverage, narr_coverage, "Coverage")
+    if coverage_stats:
+        print(f"\n  📊 Statistical Analysis:")
+        print(f"    Descriptive: M = {coverage_stats['desc_mean']:.2f}, SD = {coverage_stats['desc_std']:.2f}")
+        print(f"    Narrative:   M = {coverage_stats['narr_mean']:.2f}, SD = {coverage_stats['narr_std']:.2f}")
+        print(f"    t({coverage_stats['n_desc'] + coverage_stats['n_narr'] - 2}) = {coverage_stats['t_statistic']:.3f}")
+        print(f"    p = {coverage_stats['p_value']:.4f}")
+        print(f"    Cohen's d = {coverage_stats['cohens_d']:.3f} ({coverage_stats['effect_size']} effect)")
+        
+        if coverage_stats['significant']:
+            print(f"    ✅ Statistically significant (p < 0.05)")
+        else:
+            print(f"    ⚠️  Not statistically significant (p ≥ 0.05)")
+    
+    # ===== ENGAGEMENT TIME (keep existing code) =====
+    desc_time = [r['total_engagement_time'] for r in desc_results]
+    narr_time = [r['total_engagement_time'] for r in narr_results]
+    desc_avg_time = sum(desc_time) / len(desc_time)
+    narr_avg_time = sum(narr_time) / len(narr_time)
+    
+    print(f"\n⏱️  ENGAGEMENT TIME (Total Listening Duration)")
+    print(f"  Descriptive:  {desc_avg_time:.1f} seconds")
+    print(f"  Narrative:    {narr_avg_time:.1f} seconds")
+    print(f"  Difference:   {narr_avg_time - desc_avg_time:+.1f} seconds")
+    
+    if desc_avg_time > 0:
+        pct = ((narr_avg_time - desc_avg_time) / desc_avg_time) * 100
+        print(f"  Improvement:  {pct:+.1f}%")
+    
+    # ===== INTERACTION SEQUENCES (keep your existing code) =====
+>>>>>>> Stashed changes
     print(f"\n🔀 INTERACTION SEQUENCES")
     print(f"  Descriptive:")
     for i, r in enumerate(desc_results, 1):
@@ -302,10 +422,16 @@ def compare_conditions(desc_results, narr_results):
     else:
         consistency_desc = 0
     
+<<<<<<< Updated upstream
     print(f"\n  Path Consistency:")
     print(f"    Descriptive: {consistency_desc:.0f}% follow most common path")
     print(f"    Narrative:   {consistency_narr:.0f}% follow most common path")
     
+=======
+    print(f"\n  Consistency:")
+    print(f"    Descriptive: {consistency_desc:.0f}% follow same path")
+    print(f"    Narrative:   {consistency_narr:.0f}% follow same path")
+>>>>>>> Stashed changes
     if consistency_narr > consistency_desc + 20:
         print(f"    ✅ Narrative provides more consistent user flow")
     elif consistency_narr > consistency_desc:

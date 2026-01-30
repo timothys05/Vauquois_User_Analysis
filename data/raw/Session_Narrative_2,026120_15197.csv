@@ -1,0 +1,10 @@
+Timestamp,Condition,EventType,ObjectName,Details
+3.185,Narrative,ZoneEntered,BP_Lamp,
+4.846,Narrative,ButtonPressed,BP_Lamp,
+9.69,Narrative,ZoneExited,BP_Lamp,DwellTime=6.505
+10.405,Narrative,ZoneEntered,BP_Shovel,
+12.857,Narrative,ButtonPressed,BP_Shovel,
+17.911,Narrative,ZoneExited,BP_Shovel,DwellTime=7.506
+18.285,Narrative,ZoneEntered,BP_Shovel2,
+21.822,Narrative,ButtonPressed,BP_Shovel2,
+27.772,Narrative,ZoneExited,BP_Shovel2,DwellTime=9.488
